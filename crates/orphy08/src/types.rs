@@ -34,6 +34,513 @@ impl SDL_Surface {
 unsafe impl Sync for SDL_Surface {}
 unsafe impl Send for SDL_Surface {}
 
+#[repr(C)]
+pub struct SDL_KeyboardEvent {
+    /** SDL_KEYDOWN or SDL_KEYUP */
+    pub ty: SDL_EventType,
+    /** In milliseconds, populated using SDL_GetTicks() */
+    pub timestamp: u32,
+    /** The window with keyboard focus, if any */
+    pub window_id: u32,
+    pub pressed_state: bool,
+    /** Non-zero if this is a key repeat */
+    pub repeat: u8,
+    pub padding2: u8,
+    pub padding3: u8,
+    /** The key that was pressed or released */
+    pub keysym: SDL_Keysym,
+}
+
+#[repr(C)]
+pub struct SDL_Keysym {
+    /** SDL physical key code - see SDL_Scancode for details */
+    pub scancode: SDL_Scancode,
+    /** SDL virtual key code - see SDL_Keycode for details */
+    pub sym: SDL_KeyCode,
+    /** current key modifiers - see SDL_Keymod for details */
+    pub mod_: u16,
+    pub unused: u32,
+}
+
+#[repr(C)]
+pub enum SDL_EventType {
+    /** Unused (do not remove) */
+    SDL_FIRSTEVENT = 0,
+
+    /* Application events */
+    /** User-requested quit */
+    SDL_QUIT = 0x100,
+
+    /* These application events have special meaning on iOS, see README-ios.md for details */
+    /** The application is being terminated by the OS
+         Called on iOS in applicationWillTerminate()
+         Called on Android in onDestroy()
+    */
+    SDL_APP_TERMINATING,
+    /** The application is low on memory, free memory if possible.
+         Called on iOS in applicationDidReceiveMemoryWarning()
+         Called on Android in onLowMemory()
+    */
+    SDL_APP_LOWMEMORY,
+    /** The application is about to enter the background
+         Called on iOS in applicationWillResignActive()
+         Called on Android in onPause()
+    */
+    SDL_APP_WILLENTERBACKGROUND,
+    /** The application did enter the background and may not get CPU for some time
+         Called on iOS in applicationDidEnterBackground()
+         Called on Android in onPause()
+    */
+    SDL_APP_DIDENTERBACKGROUND,
+    /** The application is about to enter the foreground
+         Called on iOS in applicationWillEnterForeground()
+         Called on Android in onResume()
+    */
+    SDL_APP_WILLENTERFOREGROUND,
+    /** The application is now interactive
+         Called on iOS in applicationDidBecomeActive()
+         Called on Android in onResume()
+    */
+    SDL_APP_DIDENTERFOREGROUND,
+
+    /** The user's locale preferences have changed. */
+    SDL_LOCALECHANGED,
+
+    /* Display events */
+    /** Display state change */
+    SDL_DISPLAYEVENT = 0x150,
+
+    /* Window events */
+    /** Window state change */
+    SDL_WINDOWEVENT = 0x200,
+
+    /** System specific event */
+    SDL_SYSWMEVENT,
+
+    /* Keyboard events */
+    /** Key pressed */
+    SDL_KEYDOWN = 0x300,
+
+    /** Key released */
+    SDL_KEYUP,
+
+    /** Keyboard text editing (composition) */
+    SDL_TEXTEDITING,
+
+    /** Keyboard text input */
+    SDL_TEXTINPUT,
+
+    /** Keymap changed due to a system event such as an
+         input language or keyboard layout change.
+    */
+    SDL_KEYMAPCHANGED,
+    /** Extended keyboard text editing (composition) */
+    SDL_TEXTEDITING_EXT,
+
+    /* Mouse events */
+    /** Mouse moved */
+    SDL_MOUSEMOTION = 0x400,
+
+    /** Mouse button pressed */
+    SDL_MOUSEBUTTONDOWN,
+
+    /** Mouse button released */
+    SDL_MOUSEBUTTONUP,
+
+    /** Mouse wheel motion */
+    SDL_MOUSEWHEEL,
+
+    /* Joystick events */
+    /** Joystick axis motion */
+    SDL_JOYAXISMOTION = 0x600,
+
+    /** Joystick trackball motion */
+    SDL_JOYBALLMOTION,
+
+    /** Joystick hat position change */
+    SDL_JOYHATMOTION,
+
+    /** Joystick button pressed */
+    SDL_JOYBUTTONDOWN,
+
+    /** Joystick button released */
+    SDL_JOYBUTTONUP,
+
+    /** A new joystick has been inserted into the system */
+    SDL_JOYDEVICEADDED,
+
+    /** An opened joystick has been removed */
+    SDL_JOYDEVICEREMOVED,
+
+    /** Joystick battery level change */
+    SDL_JOYBATTERYUPDATED,
+
+    /* Game controller events */
+    /** Game controller axis motion */
+    SDL_CONTROLLERAXISMOTION = 0x650,
+
+    /** Game controller button pressed */
+    SDL_CONTROLLERBUTTONDOWN,
+
+    /** Game controller button released */
+    SDL_CONTROLLERBUTTONUP,
+
+    /** A new Game controller has been inserted into the system */
+    SDL_CONTROLLERDEVICEADDED,
+
+    /** An opened Game controller has been removed */
+    SDL_CONTROLLERDEVICEREMOVED,
+
+    /** The controller mapping was updated */
+    SDL_CONTROLLERDEVICEREMAPPED,
+
+    /** Game controller touchpad was touched */
+    SDL_CONTROLLERTOUCHPADDOWN,
+
+    /** Game controller touchpad finger was moved */
+    SDL_CONTROLLERTOUCHPADMOTION,
+
+    /** Game controller touchpad finger was lifted */
+    SDL_CONTROLLERTOUCHPADUP,
+
+    /** Game controller sensor was updated */
+    SDL_CONTROLLERSENSORUPDATE,
+
+    SDL_CONTROLLERUPDATECOMPLETE_RESERVED_FOR_SDL3,
+    /** Game controller Steam handle has changed */
+    SDL_CONTROLLERSTEAMHANDLEUPDATED,
+
+    /* Touch events */
+    SDL_FINGERDOWN = 0x700,
+    SDL_FINGERUP,
+    SDL_FINGERMOTION,
+
+    /* Gesture events */
+    SDL_DOLLARGESTURE = 0x800,
+    SDL_DOLLARRECORD,
+    SDL_MULTIGESTURE,
+
+    /* Clipboard events */
+    /** The clipboard or primary selection changed */
+    SDL_CLIPBOARDUPDATE = 0x900,
+
+    /* Drag and drop events */
+    /** The system requests a file open */
+    SDL_DROPFILE = 0x1000,
+
+    /** text/plain drag-and-drop event */
+    SDL_DROPTEXT,
+
+    /** A new set of drops is beginning (NULL filename) */
+    SDL_DROPBEGIN,
+
+    /** Current set of drops is now complete (NULL filename) */
+    SDL_DROPCOMPLETE,
+
+    /* Audio hotplug events */
+    /** A new audio device is available */
+    SDL_AUDIODEVICEADDED = 0x1100,
+
+    /** An audio device has been removed. */
+    SDL_AUDIODEVICEREMOVED,
+
+    /* Sensor events */
+    /** A sensor was updated */
+    SDL_SENSORUPDATE = 0x1200,
+
+    /* Render events */
+    /** The render targets have been reset and their contents need to be updated */
+    SDL_RENDER_TARGETS_RESET = 0x2000,
+
+    /** The device has been reset and all textures need to be recreated */
+    SDL_RENDER_DEVICE_RESET,
+
+    /* Internal events */
+    /** Signals the end of an event poll cycle */
+    SDL_POLLSENTINEL = 0x7F00,
+
+    /** Events SDL_USEREVENT through SDL_LASTEVENT are for your use,
+     *  and should be allocated with SDL_RegisterEvents()
+     */
+    SDL_USEREVENT = 0x8000,
+
+    /**
+     *  This last event is only for bounding internal arrays
+     */
+    SDL_LASTEVENT = 0xFFFF,
+}
+
+const fn scancode_to_keycode(key: SDL_Scancode) -> isize {
+    let value = key as u32;
+    value as isize | 1 << 30
+}
+
+#[repr(C)]
+pub enum SDL_KeyCode {
+    SDLK_UNKNOWN = 0,
+
+    SDLK_RETURN = b'\r' as _,
+    SDLK_ESCAPE = b'\x1B' as _,
+    SDLK_BACKSPACE = 0x08,
+    SDLK_TAB = b'\t' as _,
+    SDLK_SPACE = b' ' as _,
+    SDLK_EXCLAIM = b'!' as _,
+    SDLK_QUOTEDBL = b'"' as _,
+    SDLK_HASH = b'#' as _,
+    SDLK_PERCENT = b'%' as _,
+    SDLK_DOLLAR = b'$' as _,
+    SDLK_AMPERSAND = b'&' as _,
+    SDLK_QUOTE = b'\'' as _,
+    SDLK_LEFTPAREN = b'(' as _,
+    SDLK_RIGHTPAREN = b')' as _,
+    SDLK_ASTERISK = b'*' as _,
+    SDLK_PLUS = b'+' as _,
+    SDLK_COMMA = b',' as _,
+    SDLK_MINUS = b'-' as _,
+    SDLK_PERIOD = b'.' as _,
+    SDLK_SLASH = b'/' as _,
+    SDLK_0 = b'0' as _,
+    SDLK_1 = b'1' as _,
+    SDLK_2 = b'2' as _,
+    SDLK_3 = b'3' as _,
+    SDLK_4 = b'4' as _,
+    SDLK_5 = b'5' as _,
+    SDLK_6 = b'6' as _,
+    SDLK_7 = b'7' as _,
+    SDLK_8 = b'8' as _,
+    SDLK_9 = b'9' as _,
+    SDLK_COLON = b':' as _,
+    SDLK_SEMICOLON = b';' as _,
+    SDLK_LESS = b'<' as _,
+    SDLK_EQUALS = b'=' as _,
+    SDLK_GREATER = b'>' as _,
+    SDLK_QUESTION = b'?' as _,
+    SDLK_AT = b'@' as _,
+
+    /*
+      Skip uppercase letters
+    */
+    SDLK_LEFTBRACKET = b'[' as _,
+    SDLK_BACKSLASH = b'\\' as _,
+    SDLK_RIGHTBRACKET = b']' as _,
+    SDLK_CARET = b'^' as _,
+    SDLK_UNDERSCORE = b'_' as _,
+    SDLK_BACKQUOTE = b'`' as _,
+    SDLK_a = b'a' as _,
+    SDLK_b = b'b' as _,
+    SDLK_c = b'c' as _,
+    SDLK_d = b'd' as _,
+    SDLK_e = b'e' as _,
+    SDLK_f = b'f' as _,
+    SDLK_g = b'g' as _,
+    SDLK_h = b'h' as _,
+    SDLK_i = b'i' as _,
+    SDLK_j = b'j' as _,
+    SDLK_k = b'k' as _,
+    SDLK_l = b'l' as _,
+    SDLK_m = b'm' as _,
+    SDLK_n = b'n' as _,
+    SDLK_o = b'o' as _,
+    SDLK_p = b'p' as _,
+    SDLK_q = b'q' as _,
+    SDLK_r = b'r' as _,
+    SDLK_s = b's' as _,
+    SDLK_t = b't' as _,
+    SDLK_u = b'u' as _,
+    SDLK_v = b'v' as _,
+    SDLK_w = b'w' as _,
+    SDLK_x = b'x' as _,
+    SDLK_y = b'y' as _,
+    SDLK_z = b'z' as _,
+
+    SDLK_CAPSLOCK = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CAPSLOCK),
+
+    SDLK_F1 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F1),
+    SDLK_F2 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F2),
+    SDLK_F3 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F3),
+    SDLK_F4 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F4),
+    SDLK_F5 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F5),
+    SDLK_F6 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F6),
+    SDLK_F7 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F7),
+    SDLK_F8 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F8),
+    SDLK_F9 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F9),
+    SDLK_F10 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F10),
+    SDLK_F11 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F11),
+    SDLK_F12 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F12),
+
+    SDLK_PRINTSCREEN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_PRINTSCREEN),
+    SDLK_SCROLLLOCK = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_SCROLLLOCK),
+    SDLK_PAUSE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_PAUSE),
+    SDLK_INSERT = 99990, //SDL_SCANCODE_TO_KEYCODE(SDL_Scancode::SDL_SCANCODE_INSERT),
+    SDLK_HOME = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_HOME),
+    SDLK_PAGEUP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_PAGEUP),
+    SDLK_DELETE = b'\x7F' as _,
+    SDLK_END = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_END),
+    SDLK_PAGEDOWN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_PAGEDOWN),
+    SDLK_RIGHT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_RIGHT),
+    SDLK_LEFT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_LEFT),
+    SDLK_DOWN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_DOWN),
+    SDLK_UP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_UP),
+
+    SDLK_NUMLOCKCLEAR = 99991, //SDL_SCANCODE_TO_KEYCODE(SDL_Scancode::SDL_SCANCODE_NUMLOCKCLEAR),
+    SDLK_KP_DIVIDE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_DIVIDE),
+    SDLK_KP_MULTIPLY = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MULTIPLY),
+    SDLK_KP_MINUS = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MINUS),
+    SDLK_KP_PLUS = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_PLUS),
+    SDLK_KP_ENTER = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_ENTER),
+    SDLK_KP_1 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_1),
+    SDLK_KP_2 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_2),
+    SDLK_KP_3 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_3),
+    SDLK_KP_4 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_4),
+    SDLK_KP_5 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_5),
+    SDLK_KP_6 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_6),
+    SDLK_KP_7 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_7),
+    SDLK_KP_8 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_8),
+    SDLK_KP_9 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_9),
+    SDLK_KP_0 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_0),
+    SDLK_KP_PERIOD = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_PERIOD),
+
+    SDLK_APPLICATION = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_APPLICATION),
+    SDLK_POWER = 99992, //SDL_SCANCODE_TO_KEYCODE(SDL_Scancode::SDL_SCANCODE_POWER),
+    SDLK_KP_EQUALS = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_EQUALS),
+    SDLK_F13 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F13),
+    SDLK_F14 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F14),
+    SDLK_F15 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F15),
+    SDLK_F16 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F16),
+    SDLK_F17 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F17),
+    SDLK_F18 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F18),
+    SDLK_F19 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F19),
+    SDLK_F20 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F20),
+    SDLK_F21 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F21),
+    SDLK_F22 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F22),
+    SDLK_F23 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F23),
+    SDLK_F24 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_F24),
+    SDLK_EXECUTE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_EXECUTE),
+    SDLK_HELP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_HELP),
+    SDLK_MENU = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_MENU),
+    SDLK_SELECT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_SELECT),
+    SDLK_STOP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_STOP),
+    SDLK_AGAIN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AGAIN),
+    SDLK_UNDO = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_UNDO),
+    SDLK_CUT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CUT),
+    SDLK_COPY = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_COPY),
+    SDLK_PASTE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_PASTE),
+    SDLK_FIND = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_FIND),
+    SDLK_MUTE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_MUTE),
+    SDLK_VOLUMEUP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_VOLUMEUP),
+    SDLK_VOLUMEDOWN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_VOLUMEDOWN),
+    SDLK_KP_COMMA = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_COMMA),
+    SDLK_KP_EQUALSAS400 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_EQUALSAS400),
+
+    SDLK_ALTERASE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_ALTERASE),
+    SDLK_SYSREQ = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_SYSREQ),
+    SDLK_CANCEL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CANCEL),
+    SDLK_CLEAR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CLEAR),
+    SDLK_PRIOR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_PRIOR),
+    SDLK_RETURN2 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_RETURN2),
+    SDLK_SEPARATOR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_SEPARATOR),
+    SDLK_OUT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_OUT),
+    SDLK_OPER = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_OPER),
+    SDLK_CLEARAGAIN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CLEARAGAIN),
+    SDLK_CRSEL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CRSEL),
+    SDLK_EXSEL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_EXSEL),
+
+    SDLK_KP_00 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_00),
+    SDLK_KP_000 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_000),
+    SDLK_THOUSANDSSEPARATOR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_THOUSANDSSEPARATOR),
+    SDLK_DECIMALSEPARATOR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_DECIMALSEPARATOR),
+    SDLK_CURRENCYUNIT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CURRENCYUNIT),
+    SDLK_CURRENCYSUBUNIT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CURRENCYSUBUNIT),
+    SDLK_KP_LEFTPAREN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_LEFTPAREN),
+    SDLK_KP_RIGHTPAREN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_RIGHTPAREN),
+    SDLK_KP_LEFTBRACE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_LEFTBRACE),
+    SDLK_KP_RIGHTBRACE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_RIGHTBRACE),
+    SDLK_KP_TAB = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_TAB),
+    SDLK_KP_BACKSPACE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_BACKSPACE),
+    SDLK_KP_A = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_A),
+    SDLK_KP_B = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_B),
+    SDLK_KP_C = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_C),
+    SDLK_KP_D = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_D),
+    SDLK_KP_E = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_E),
+    SDLK_KP_F = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_F),
+    SDLK_KP_XOR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_XOR),
+    SDLK_KP_POWER = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_POWER),
+    SDLK_KP_PERCENT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_PERCENT),
+    SDLK_KP_LESS = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_LESS),
+    SDLK_KP_GREATER = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_GREATER),
+    SDLK_KP_AMPERSAND = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_AMPERSAND),
+    SDLK_KP_DBLAMPERSAND = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_DBLAMPERSAND),
+    SDLK_KP_VERTICALBAR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_VERTICALBAR),
+    SDLK_KP_DBLVERTICALBAR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_DBLVERTICALBAR),
+    SDLK_KP_COLON = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_COLON),
+    SDLK_KP_HASH = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_HASH),
+    SDLK_KP_SPACE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_SPACE),
+    SDLK_KP_AT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_AT),
+    SDLK_KP_EXCLAM = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_EXCLAM),
+    SDLK_KP_MEMSTORE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MEMSTORE),
+    SDLK_KP_MEMRECALL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MEMRECALL),
+    SDLK_KP_MEMCLEAR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MEMCLEAR),
+    SDLK_KP_MEMADD = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MEMADD),
+    SDLK_KP_MEMSUBTRACT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MEMSUBTRACT),
+    SDLK_KP_MEMMULTIPLY = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MEMMULTIPLY),
+    SDLK_KP_MEMDIVIDE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_MEMDIVIDE),
+    SDLK_KP_PLUSMINUS = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_PLUSMINUS),
+    SDLK_KP_CLEAR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_CLEAR),
+    SDLK_KP_CLEARENTRY = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_CLEARENTRY),
+    SDLK_KP_BINARY = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_BINARY),
+    SDLK_KP_OCTAL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_OCTAL),
+    SDLK_KP_DECIMAL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_DECIMAL),
+    SDLK_KP_HEXADECIMAL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KP_HEXADECIMAL),
+
+    SDLK_LCTRL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_LCTRL),
+    SDLK_LSHIFT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_LSHIFT),
+    SDLK_LALT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_LALT),
+    SDLK_LGUI = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_LGUI),
+    SDLK_RCTRL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_RCTRL),
+    SDLK_RSHIFT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_RSHIFT),
+    SDLK_RALT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_RALT),
+    SDLK_RGUI = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_RGUI),
+
+    SDLK_MODE = 99993, //SDL_SCANCODE_TO_KEYCODE(SDL_Scancode::SDL_SCANCODE_MODE),
+
+    SDLK_AUDIONEXT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AUDIONEXT),
+    SDLK_AUDIOPREV = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AUDIOPREV),
+    SDLK_AUDIOSTOP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AUDIOSTOP),
+    SDLK_AUDIOPLAY = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AUDIOPLAY),
+    SDLK_AUDIOMUTE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AUDIOMUTE),
+    SDLK_MEDIASELECT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_MEDIASELECT),
+    SDLK_WWW = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_WWW),
+    SDLK_MAIL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_MAIL),
+    SDLK_CALCULATOR = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CALCULATOR),
+    SDLK_COMPUTER = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_COMPUTER),
+    SDLK_AC_SEARCH = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AC_SEARCH),
+    SDLK_AC_HOME = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AC_HOME),
+    SDLK_AC_BACK = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AC_BACK),
+    SDLK_AC_FORWARD = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AC_FORWARD),
+    SDLK_AC_STOP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AC_STOP),
+    SDLK_AC_REFRESH = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AC_REFRESH),
+    SDLK_AC_BOOKMARKS = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AC_BOOKMARKS),
+
+    SDLK_BRIGHTNESSDOWN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_BRIGHTNESSDOWN),
+    SDLK_BRIGHTNESSUP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_BRIGHTNESSUP),
+    SDLK_DISPLAYSWITCH = 99994, //SDL_SCANCODE_TO_KEYCODE(SDL_Scancode::SDL_SCANCODE_DISPLAYSWITCH),
+    SDLK_KBDILLUMTOGGLE = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KBDILLUMTOGGLE),
+    SDLK_KBDILLUMDOWN = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KBDILLUMDOWN),
+    SDLK_KBDILLUMUP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_KBDILLUMUP),
+    SDLK_EJECT = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_EJECT),
+    SDLK_SLEEP = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_SLEEP),
+    SDLK_APP1 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_APP1),
+    SDLK_APP2 = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_APP2),
+
+    SDLK_AUDIOREWIND = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AUDIOREWIND),
+    SDLK_AUDIOFASTFORWARD = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_AUDIOFASTFORWARD),
+
+    SDLK_SOFTLEFT = 99995, //SDL_SCANCODE_TO_KEYCODE(SDL_Scancode::SDL_SCANCODE_SOFTLEFT),
+    SDLK_SOFTRIGHT = 99996, //SDL_SCANCODE_TO_KEYCODE(SDL_Scancode::SDL_SCANCODE_SOFTRIGHT),
+    SDLK_CALL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_CALL),
+    SDLK_ENDCALL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_ENDCALL),
+}
+
 #[derive(Sequence)]
 #[repr(C)]
 pub enum SDL_Scancode {
@@ -439,13 +946,13 @@ pub enum SDL_Scancode {
     /* @{ */
 
     /** Usually situated below the display on phones andSDL_SCANCODE_SOFTLEFT = 287,
-                                                                                                                                                                                                                  used as a multi-function feature key for selecting
-                                                                                                                                                                                                                  a software defined function shown on the bottom left
-                                                                                                                                                                                                                  of the display. */
+                                                                                                                                                                                                                                                                                                                                                                                              used as a multi-function feature key for selecting
+                                                                                                                                                                                                                                                                                                                                                                                              a software defined function shown on the bottom left
+                                                                                                                                                                                                                                                                                                                                                                                              of the display. */
     /** Usually situated below the display on phones andSDL_SCANCODE_SOFTRIGHT = 288,
-                                                                                                                                                                                                                   used as a multi-function feature key for selecting
-                                                                                                                                                                                                                   a software defined function shown on the bottom right
-                                                                                                                                                                                                                   of the display. */
+                                                                                                                                                                                                                                                                                                                                                                                               used as a multi-function feature key for selecting
+                                                                                                                                                                                                                                                                                                                                                                                               a software defined function shown on the bottom right
+                                                                                                                                                                                                                                                                                                                                                                                               of the display. */
     /** Used for accepting phone calls. */
     SDL_SCANCODE_CALL = 289,
     /** Used for rejecting phone calls. */

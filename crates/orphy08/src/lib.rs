@@ -9,8 +9,13 @@ use std::{
     io::{BufRead, BufReader, Write, stdout},
     path::{Path, PathBuf},
     process::{self, Stdio},
-    sync::mpsc::{Receiver, channel},
+    sync::{
+        Mutex,
+        mpsc::{Receiver, channel},
+    },
 };
+
+pub static PRESSED_KEYS: Mutex<Vec<i32>> = Mutex::new(Vec::new());
 
 use crate::debug::write_error;
 

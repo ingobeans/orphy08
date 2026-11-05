@@ -22,7 +22,7 @@ use crate::{
 
 static START_TIME: Mutex<Option<Instant>> = Mutex::new(None);
 const WINDOW_HANDLE: usize = 1;
-static KEY_MAP: [u8; cardinality::<SDL_Scancode>()] = [0; _];
+static mut KEY_MAP: [u8; cardinality::<SDL_Scancode>()] = [0; _];
 static SCREEN_BUFFER: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 static SHARED_VIDEO_MEMORY: Mutex<SendPointer<u8>> = Mutex::new(SendPointer(null_mut()));
 static IS_BUFFERED_RENDERING: AtomicBool = AtomicBool::new(false);
@@ -82,6 +82,39 @@ pub unsafe extern "C" fn SDL_Init() -> i32 {
     0
 }
 
+static KEY_EVENT: AtomicBool = AtomicBool::new(true);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn SDL_PollEvent(event: *mut SDL_KeyboardEvent) -> i32 {
+    unsafe {
+        let time = SDL_GetTicks();
+        if time < 2500 {
+            return 0;
+        }
+        if !KEY_EVENT.swap(false, Ordering::Relaxed) {
+            return 0;
+        }
+        println!("Got poll event to 0x{:x}", event as usize);
+        KEY_MAP[SDL_Scancode::SDL_SCANCODE_A as usize] = 1;
+        *event = SDL_KeyboardEvent {
+            ty: SDL_EventType::SDL_KEYDOWN,
+            timestamp: time as u32,
+            window_id: WINDOW_HANDLE as _,
+            pressed_state: true,
+            repeat: 0,
+            padding2: 0,
+            padding3: 0,
+            keysym: SDL_Keysym {
+                scancode: SDL_Scancode::SDL_SCANCODE_A,
+                sym: SDL_KeyCode::SDLK_a,
+                mod_: 0,
+                unused: 0,
+            },
+        }
+    }
+    1
+}
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn SDL_GetTicks() -> u64 {
     let now = Instant::now();
@@ -94,9 +127,9 @@ pub unsafe extern "C" fn SDL_GetTicks() -> u64 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn SDL_GetKeyboardState(out_len: *mut i32) -> *const u8 {
     unsafe {
-        *out_len = KEY_MAP.len() as _;
+        *out_len = cardinality::<SDL_Scancode>() as _;
     }
-    KEY_MAP.as_ptr()
+    &raw const KEY_MAP as _
 }
 
 #[unsafe(no_mangle)]
