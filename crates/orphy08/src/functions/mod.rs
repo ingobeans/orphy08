@@ -85,6 +85,26 @@ pub unsafe extern "C" fn SDL_Init() -> i32 {
 static KEY_EVENT: AtomicBool = AtomicBool::new(true);
 
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn SDL_GetKeyFromScancode(
+    code: SDL_Scancode,
+    _modstate: u16,
+    _key_event: bool,
+) -> SDL_KeyCode {
+    println!("Sent: {code:?} ");
+    SDL_KeyCode::SDLK_a
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn SDL_GetScancodeName(code: SDL_Scancode) -> *const u8 {
+    println!("Got: {code:?}");
+    null_mut()
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn SDL_GetKeyboardFocus() -> usize {
+    WINDOW_HANDLE
+}
+
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn SDL_PollEvent(event: *mut SDL_KeyboardEvent) -> i32 {
     unsafe {
         let time = SDL_GetTicks();
@@ -104,6 +124,7 @@ pub unsafe extern "C" fn SDL_PollEvent(event: *mut SDL_KeyboardEvent) -> i32 {
             repeat: 0,
             padding2: 0,
             padding3: 0,
+            padding4: [0; _],
             keysym: SDL_Keysym {
                 scancode: SDL_Scancode::SDL_SCANCODE_A,
                 sym: SDL_KeyCode::SDLK_a,

@@ -49,6 +49,7 @@ pub struct SDL_KeyboardEvent {
     pub padding3: u8,
     /** The key that was pressed or released */
     pub keysym: SDL_Keysym,
+    pub padding4: [u8; 24],
 }
 
 #[repr(C)]
@@ -541,7 +542,7 @@ pub enum SDL_KeyCode {
     SDLK_ENDCALL = scancode_to_keycode(SDL_Scancode::SDL_SCANCODE_ENDCALL),
 }
 
-#[derive(Sequence)]
+#[derive(Sequence, Debug)]
 #[repr(C)]
 pub enum SDL_Scancode {
     SDL_SCANCODE_UNKNOWN = 0,
@@ -946,13 +947,13 @@ pub enum SDL_Scancode {
     /* @{ */
 
     /** Usually situated below the display on phones andSDL_SCANCODE_SOFTLEFT = 287,
-                                                                                                                                                                                                                                                                                                                                                                                              used as a multi-function feature key for selecting
-                                                                                                                                                                                                                                                                                                                                                                                              a software defined function shown on the bottom left
-                                                                                                                                                                                                                                                                                                                                                                                              of the display. */
+                                                                                                                                                                                                                                                                                                                                                                                                                  used as a multi-function feature key for selecting
+                                                                                                                                                                                                                                                                                                                                                                                                                  a software defined function shown on the bottom left
+                                                                                                                                                                                                                                                                                                                                                                                                                  of the display. */
     /** Usually situated below the display on phones andSDL_SCANCODE_SOFTRIGHT = 288,
-                                                                                                                                                                                                                                                                                                                                                                                               used as a multi-function feature key for selecting
-                                                                                                                                                                                                                                                                                                                                                                                               a software defined function shown on the bottom right
-                                                                                                                                                                                                                                                                                                                                                                                               of the display. */
+                                                                                                                                                                                                                                                                                                                                                                                                                   used as a multi-function feature key for selecting
+                                                                                                                                                                                                                                                                                                                                                                                                                   a software defined function shown on the bottom right
+                                                                                                                                                                                                                                                                                                                                                                                                                   of the display. */
     /** Used for accepting phone calls. */
     SDL_SCANCODE_CALL = 289,
     /** Used for rejecting phone calls. */

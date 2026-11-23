@@ -5,7 +5,23 @@ macro_rules! define_skeletons {
     ($func_name:ident) => {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $func_name() -> u64 {
-            // println!("[skeleton]: {}", stringify!($func_name));
+            let name = stringify!($func_name);
+            if (![
+                "SDL_GetMouseState",
+                "SDL_SetHint",
+                "SDL_LockAudio",
+                "SDL_UnlockAudio",
+                "SDL_GetModState",
+                "SDL_ShowCursor",
+                "SDL_Delay",
+                "SDL_LockSurface",
+                "SDL_UnlockSurface",
+                "SDL_NumJoysticks",
+                "SDL_GameControllerAddMapping",
+                "SDL_GL_SetAttribute"
+            ].contains(&name)) {
+                println!("[skeleton]: {}", stringify!($func_name));
+            }
             0
         }
     };
@@ -27,6 +43,9 @@ define_skeletons!(
     // SDL_GetTicks,
     // SDL_UpdateWindowSurface,
     // SDL_PollEvent,
+    // SDL_GetKeyboardFocus,
+    // SDL_GetKeyFromScancode,
+    // SDL_GetScancodeName,
     SDL_UnlockSurface,
     SDL_CreateRenderer,
     SDL_GetNumVideoDisplays,
@@ -49,13 +68,11 @@ define_skeletons!(
     SDL_JoystickNumAxes,
     SDL_GameControllerGetAxis,
     SDL_GetDisplayName,
-    SDL_GetScancodeName,
     SDL_free,
     SDL_SetWindowGrab,
     SDL_GetCurrentDisplayMode,
     SDL_GetCurrentVideoDriver,
     SDL_GetNumVideoDrivers,
-    SDL_GetKeyboardFocus,
     SDL_NumJoysticks,
     SDL_GameControllerAddMapping,
     SDL_DestroyTexture,
@@ -79,7 +96,6 @@ define_skeletons!(
     SDL_GameControllerClose,
     SDL_JoystickNumButtons,
     SDL_RenderCopy,
-    SDL_GetKeyFromScancode,
     SDL_SetWindowIcon,
     SDL_GameControllerNameForIndex,
     SDL_GetNumDisplayModes,
