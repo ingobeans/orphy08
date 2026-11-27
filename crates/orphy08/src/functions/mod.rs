@@ -17,7 +17,7 @@ use enum_iterator::cardinality;
 
 use crate::{
     BUFFERED_ENV_KEY, OrphyMessage, STDOUT_MESSAGE_HEADER, VIDEO_DATA_SIZE, VIDEO_MEMORY_LABEL,
-    access_shared_memory, types::*,
+    access_shared_memory, sdl_types::*,
 };
 
 static START_TIME: Mutex<Option<Instant>> = Mutex::new(None);
@@ -91,7 +91,7 @@ pub unsafe extern "C" fn SDL_GetKeyFromScancode(
     _key_event: bool,
 ) -> SDL_KeyCode {
     println!("Sent: {code:?} ");
-    SDL_KeyCode::SDLK_a
+    SDL_KeyCode::SDLK_RIGHT
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn SDL_GetScancodeName(code: SDL_Scancode) -> *const u8 {
@@ -108,14 +108,14 @@ pub unsafe extern "C" fn SDL_GetKeyboardFocus() -> usize {
 pub unsafe extern "C" fn SDL_PollEvent(event: *mut SDL_KeyboardEvent) -> i32 {
     unsafe {
         let time = SDL_GetTicks();
-        if time < 2500 {
+        if time < 4500 {
             return 0;
         }
         if !KEY_EVENT.swap(false, Ordering::Relaxed) {
             return 0;
         }
         println!("Got poll event to 0x{:x}", event as usize);
-        KEY_MAP[SDL_Scancode::SDL_SCANCODE_A as usize] = 1;
+        KEY_MAP[SDL_Scancode::SDL_SCANCODE_RIGHT as usize] = 1;
         *event = SDL_KeyboardEvent {
             ty: SDL_EventType::SDL_KEYDOWN,
             timestamp: time as u32,
@@ -126,8 +126,8 @@ pub unsafe extern "C" fn SDL_PollEvent(event: *mut SDL_KeyboardEvent) -> i32 {
             padding3: 0,
             padding4: [0; _],
             keysym: SDL_Keysym {
-                scancode: SDL_Scancode::SDL_SCANCODE_A,
-                sym: SDL_KeyCode::SDLK_a,
+                scancode: SDL_Scancode::SDL_SCANCODE_RIGHT,
+                sym: SDL_KeyCode::SDLK_RIGHT,
                 mod_: 0,
                 unused: 0,
             },

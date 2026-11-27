@@ -5,23 +5,23 @@ macro_rules! define_skeletons {
     ($func_name:ident) => {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $func_name() -> u64 {
-            let name = stringify!($func_name);
-            if (![
-                "SDL_GetMouseState",
-                "SDL_SetHint",
-                "SDL_LockAudio",
-                "SDL_UnlockAudio",
-                "SDL_GetModState",
-                "SDL_ShowCursor",
-                "SDL_Delay",
-                "SDL_LockSurface",
-                "SDL_UnlockSurface",
-                "SDL_NumJoysticks",
-                "SDL_GameControllerAddMapping",
-                "SDL_GL_SetAttribute"
-            ].contains(&name)) {
-                println!("[skeleton]: {}", stringify!($func_name));
-            }
+            // let name = stringify!($func_name);
+            // if (![
+            //     "SDL_GetMouseState",
+            //     "SDL_SetHint",
+            //     "SDL_LockAudio",
+            //     "SDL_UnlockAudio",
+            //     "SDL_GetModState",
+            //     "SDL_ShowCursor",
+            //     "SDL_Delay",
+            //     "SDL_LockSurface",
+            //     "SDL_UnlockSurface",
+            //     "SDL_NumJoysticks",
+            //     "SDL_GameControllerAddMapping",
+            //     "SDL_GL_SetAttribute"
+            // ].contains(&name)) {
+            //     println!("[skeleton]: {}", stringify!($func_name));
+            // }
             0
         }
     };

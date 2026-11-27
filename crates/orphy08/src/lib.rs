@@ -1,7 +1,7 @@
 mod debug;
 mod functions;
+mod sdl_types;
 mod shared;
-mod types;
 
 pub use shared::*;
 
