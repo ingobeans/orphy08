@@ -2,20 +2,17 @@ mod debug;
 mod functions;
 mod sdl_types;
 mod shared;
+mod types;
 
 pub use shared::*;
+pub use types::*;
 
 use std::{
     io::{BufRead, BufReader, Write, stdout},
     path::{Path, PathBuf},
     process::{self, Stdio},
-    sync::{
-        Mutex,
-        mpsc::{Receiver, channel},
-    },
+    sync::mpsc::{Receiver, channel},
 };
-
-pub static PRESSED_KEYS: Mutex<Vec<i32>> = Mutex::new(Vec::new());
 
 use crate::debug::write_error;
 
@@ -30,6 +27,7 @@ pub fn launch_orphy08(cart: &str, buffered: bool, video_memory: *mut u8) -> Rece
             tx.send(OrphyMessage::NewFrame).unwrap();
             eprintln!("ERROR: {str}");
             write_error(&str, video_memory);
+
             rx
         }
     }
