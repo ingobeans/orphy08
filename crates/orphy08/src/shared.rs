@@ -1,15 +1,20 @@
 use std::{ffi::CStr, os::raw::c_void, process::exit, ptr::null_mut, sync::Mutex};
 
+use enum_iterator::cardinality;
 use libc::{
     __errno_location, MAP_SHARED, O_CREAT, O_EXCL, O_RDWR, PROT_READ, PROT_WRITE, S_IRUSR, S_IWUSR,
     SIGINT, SIGSEGV, atexit, ftruncate, mmap, shm_open, shm_unlink, signal, strerror, strsignal,
 };
+
+use crate::Pico8KeyCode;
 
 pub const VIDEO_DATA_SIZE: usize = 128 * 128 * 4;
 pub const STDOUT_MESSAGE_HEADER: &[u8] = b"[orphy08]";
 pub const BUFFERED_ENV_KEY: &str = "orphy08-video-buffered";
 
 pub const VIDEO_MEMORY_LABEL: &CStr = c"/orphy08-video-memory";
+pub const INPUT_MAP_MEMORY_LABEL: &CStr = c"/orphy08-input-map";
+pub static INPUT_MAP_SIZE: usize = cardinality::<Pico8KeyCode>() * 2;
 
 pub enum OrphyMessage {
     NewFrame,

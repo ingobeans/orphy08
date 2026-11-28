@@ -1,9 +1,11 @@
 mod debug;
 mod functions;
+mod sdl_types;
 mod shared;
 mod types;
 
 pub use shared::*;
+pub use types::*;
 
 use std::{
     io::{BufRead, BufReader, Write, stdout},
@@ -25,6 +27,7 @@ pub fn launch_orphy08(cart: &str, buffered: bool, video_memory: *mut u8) -> Rece
             tx.send(OrphyMessage::NewFrame).unwrap();
             eprintln!("ERROR: {str}");
             write_error(&str, video_memory);
+
             rx
         }
     }

@@ -16,15 +16,16 @@ use std::{
 use enum_iterator::cardinality;
 
 use crate::{
-    BUFFERED_ENV_KEY, OrphyMessage, STDOUT_MESSAGE_HEADER, VIDEO_DATA_SIZE, VIDEO_MEMORY_LABEL,
-    access_shared_memory, types::*,
+    BUFFERED_ENV_KEY, INPUT_MAP_MEMORY_LABEL, INPUT_MAP_SIZE, OrphyMessage, Pico8KeyCode,
+    STDOUT_MESSAGE_HEADER, VIDEO_DATA_SIZE, VIDEO_MEMORY_LABEL, access_shared_memory, sdl_types::*,
 };
 
 static START_TIME: Mutex<Option<Instant>> = Mutex::new(None);
 const WINDOW_HANDLE: usize = 1;
-static KEY_MAP: [u8; cardinality::<SDL_Scancode>()] = [0; _];
+static mut KEY_MAP: [u8; cardinality::<SDL_Scancode>()] = [0; _];
 static SCREEN_BUFFER: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 static SHARED_VIDEO_MEMORY: Mutex<SendPointer<u8>> = Mutex::new(SendPointer(null_mut()));
+static SHARED_INPUT_MAP: Mutex<SendPointer<u8>> = Mutex::new(SendPointer(null_mut()));
 static IS_BUFFERED_RENDERING: AtomicBool = AtomicBool::new(false);
 static mut SURFACE: SDL_Surface = SDL_Surface::new(null_mut());
 
@@ -58,8 +59,11 @@ pub unsafe extern "C" fn SDL_UpdateWindowSurface() -> i32 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn SDL_Init() -> i32 {
-    let (_fd, addr) = access_shared_memory(VIDEO_MEMORY_LABEL, VIDEO_DATA_SIZE, false);
-    *SHARED_VIDEO_MEMORY.lock().unwrap() = SendPointer(addr as _);
+    let (_, video_addr) = access_shared_memory(VIDEO_MEMORY_LABEL, VIDEO_DATA_SIZE, false);
+    *SHARED_VIDEO_MEMORY.lock().unwrap() = SendPointer(video_addr as _);
+
+    let (_, input_map_addr) = access_shared_memory(INPUT_MAP_MEMORY_LABEL, INPUT_MAP_SIZE, false);
+    *SHARED_INPUT_MAP.lock().unwrap() = SendPointer(input_map_addr as _);
 
     // Check if rendering should be buffered
     let buffered = std::env::var(BUFFERED_ENV_KEY).is_ok_and(|a| a.as_str() == "true");
@@ -74,11 +78,26 @@ pub unsafe extern "C" fn SDL_Init() -> i32 {
             *screen_buffer = Some(vec![0; VIDEO_DATA_SIZE]);
             SURFACE.pixels = screen_buffer.as_ref().unwrap().as_ptr();
         } else {
-            SURFACE.pixels = addr as _;
+            SURFACE.pixels = video_addr as _;
         }
     }
 
     *START_TIME.lock().unwrap() = Some(Instant::now());
+    0
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn SDL_PollEvent() -> i32 {
+    for player_index in 0..1 {
+        for (i, key) in enum_iterator::all::<Pico8KeyCode>().enumerate() {
+            let lock = SHARED_INPUT_MAP.lock().unwrap();
+
+            let value = unsafe { *lock.0.add(i + player_index * cardinality::<Pico8KeyCode>()) };
+            unsafe {
+                KEY_MAP[key.to_scancode(player_index as _) as usize] = value;
+            }
+        }
+    }
     0
 }
 
@@ -94,9 +113,9 @@ pub unsafe extern "C" fn SDL_GetTicks() -> u64 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn SDL_GetKeyboardState(out_len: *mut i32) -> *const u8 {
     unsafe {
-        *out_len = KEY_MAP.len() as _;
+        *out_len = cardinality::<SDL_Scancode>() as _;
     }
-    KEY_MAP.as_ptr()
+    &raw const KEY_MAP as _
 }
 
 #[unsafe(no_mangle)]
